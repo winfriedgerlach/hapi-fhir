@@ -28,11 +28,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
+import java.util.List;
+
 public class FhirContextR4Config {
 
 	public static final String DEFAULT_PRESERVE_VERSION_REFS_DSTU2 = "AuditEvent.object.reference";
 	public static final String DEFAULT_PRESERVE_VERSION_REFS_DSTU3 = "AuditEvent.entity.reference";
 	public static final String DEFAULT_PRESERVE_VERSION_REFS_R4_AND_LATER = "AuditEvent.entity.what";
+
+	private static final org.slf4j.Logger ourLog = org.slf4j.LoggerFactory.getLogger(FhirContextR4Config.class);
 
 	@Bean(name = "primaryFhirContext")
 	@Primary
@@ -55,7 +59,10 @@ public class FhirContextR4Config {
 		} else if (theFhirContext.getVersion().getVersion().equals(FhirVersionEnum.DSTU3)) {
 			parserOptions.setDontStripVersionsFromReferencesAtPaths(DEFAULT_PRESERVE_VERSION_REFS_DSTU3);
 		} else {
-			parserOptions.setDontStripVersionsFromReferencesAtPaths(DEFAULT_PRESERVE_VERSION_REFS_R4_AND_LATER);
+			var paths = List.of(DEFAULT_PRESERVE_VERSION_REFS_R4_AND_LATER, "Device.patient", "Device.location",
+				"Device.parent", "DeviceMetric.parent", "DeviceMetric.source", "Observation.device", "Observation.subject");
+			ourLog.info("PATCH: setDontStripVersionsFromReferencesAtPaths {}", paths);
+			parserOptions.setDontStripVersionsFromReferencesAtPaths(paths);
 		}
 
 		// We use this context to create subscription deliveries and that kind of thing. It doesn't

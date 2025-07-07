@@ -49,8 +49,7 @@ public class JpaDstu2Config {
 
 	@Bean(name = "mySystemDaoDstu2")
 	public IFhirSystemDao<Bundle, MetaDt> systemDaoDstu2() {
-		ca.uhn.fhir.jpa.dao.FhirSystemDaoDstu2 retVal = new ca.uhn.fhir.jpa.dao.FhirSystemDaoDstu2();
-		return retVal;
+		return new ca.uhn.fhir.jpa.dao.FhirSystemDaoDstu2();
 	}
 
 	@Bean(name = "mySystemProviderDstu2")
